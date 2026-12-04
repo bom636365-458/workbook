@@ -60,11 +60,9 @@ LD_LIBRARY_PATH=/workspace/.tmp/root/usr/lib/x86_64-linux-gnu \
 저장소 `bom636365-458/workbook`(공개)에 `main`·`gh-pages`가 올라가 있고, Pages는 `gh-pages` / `(root)` 소스로 켜져 있습니다.
 같은 저장소가 이미 있으므로 아래 명령만 실행하면 됩니다.
 
-1. 배포:
-
 ```bash
 bash apps/workbook-tracker/push.sh
 ```
 
 `push.sh`는 `main`과 `gh-pages`에 함께 푸시하고, Pages 응답 HTTP 200과 sha256 일치를 최대 5분 확인합니다.
-Pages가 꺼져 있으면 404가 나므로 2번을 먼저 해 주세요.
+바로 확인만 건너뛰려면 `bash apps/workbook-tracker/push.sh --skip-verify`.
