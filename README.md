@@ -1,4 +1,4 @@
-# 📘 교재 진도 보드 (workbook-tracker)
+# 📘 교재 진도 보드 (workbook)
 
 아이·과목별로 교재 진도와 오답을 한 화면에서 관리하는 단일 HTML 웹앱입니다.
 틀린 문제 번호를 기록하면 **+1일 → +3일 → +7일** 복습 일정이 자동으로 잡히고,
@@ -6,7 +6,7 @@
 
 - 단일 파일: `apps/workbook-tracker/index.html` (외부 라이브러리·서버 없음)
 - 저장: 브라우저 `localStorage` (`workbook-tracker.v1`)
-- 배포 주소(저장소 생성 후): https://bom636365-458.github.io/workbook-tracker/
+- 배포 주소: https://bom636365-458.github.io/workbook/ (저장소 `bom636365-458/workbook`)
 
 ## 핵심 기능
 
@@ -57,12 +57,10 @@ LD_LIBRARY_PATH=/workspace/.tmp/root/usr/lib/x86_64-linux-gnu \
 
 ## 배포
 
-저장소가 아직 없으므로 먼저 GitHub에서 공개 저장소를 만듭니다.
+저장소 `bom636365-458/workbook`(공개)에 `main`·`gh-pages`가 올라가 있고, Pages는 `gh-pages` / `(root)` 소스로 켜져 있습니다.
+같은 저장소가 이미 있으므로 아래 명령만 실행하면 됩니다.
 
-1. https://github.com/new → 이름 `workbook-tracker` → Public → Create
-2. Settings → Pages → Source `Deploy from a branch` → Branch `main` / `(root)` → Save
-   (또는 `gh-pages` 브랜치를 소스로 지정해도 됩니다)
-3. 배포:
+1. 배포:
 
 ```bash
 bash apps/workbook-tracker/push.sh
