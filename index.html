@@ -1,0 +1,1651 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#FFF8EF">
+<title>교재 진도 보드 · 진도 &amp; 오답노트</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='24' fill='%23FFB020'/%3E%3Ctext x='50' y='70' font-size='58' text-anchor='middle'%3E%F0%9F%93%98%3C/text%3E%3C/svg%3E">
+<style>
+/* ============================================================
+   교재 진도·오답노트 보드 — pop board theme
+   ============================================================ */
+:root{
+  --cream:#FFF8EF;
+  --ink:#1E1B2E;
+  --ink-2:#6B6580;
+  --ink-3:#9B94AC;
+  --line:#1E1B2E;
+  --card:#FFFFFF;
+  --coral:#FF4D6D;
+  --coral-soft:#FFE1E7;
+  --blue:#3A6BFF;
+  --blue-soft:#E3EBFF;
+  --mint:#12B886;
+  --mint-soft:#DDF7EE;
+  --purple:#8A5CFF;
+  --purple-soft:#EEE6FF;
+  --sun:#FFB020;
+  --sun-soft:#FFF0D1;
+  --pc:var(--coral);
+  --pc-soft:var(--coral-soft);
+  --r:20px;
+  --shadow:4px 4px 0 var(--ink);
+  --shadow-sm:3px 3px 0 var(--ink);
+  --shadow-soft:0 16px 34px -24px rgba(30,27,46,.45);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{
+  font-family:"Pretendard","Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",system-ui,-apple-system,sans-serif;
+  background:var(--cream);color:var(--ink);
+  -webkit-font-smoothing:antialiased;
+  min-height:100dvh;
+  overflow-x:clip;
+  line-height:1.4;
+}
+body::before{
+  content:"";position:fixed;inset:0;z-index:0;pointer-events:none;
+  background-image:radial-gradient(rgba(30,27,46,.10) 1.2px, transparent 1.3px);
+  background-size:22px 22px;
+  mask-image:linear-gradient(180deg,rgba(0,0,0,.55),rgba(0,0,0,.12) 60%,transparent);
+  -webkit-mask-image:linear-gradient(180deg,rgba(0,0,0,.55),rgba(0,0,0,.12) 60%,transparent);
+}
+body.locked{overflow:hidden}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+input,select,textarea{font:inherit;color:inherit}
+img{display:block;max-width:100%}
+.num{font-variant-numeric:tabular-nums}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* ---------- topbar ---------- */
+.topbar{
+  position:sticky;top:0;z-index:40;
+  background:rgba(255,248,239,.94);
+  backdrop-filter:blur(12px) saturate(150%);
+  -webkit-backdrop-filter:blur(12px) saturate(150%);
+  border-bottom:2px solid var(--ink);
+}
+.topbar-in{
+  max-width:1120px;margin:0 auto;padding:10px 16px 8px;
+  display:flex;align-items:center;gap:12px;
+}
+.brand{display:flex;align-items:center;gap:11px;min-width:0}
+.logo{
+  width:44px;height:44px;flex:none;border-radius:14px;
+  display:grid;place-items:center;font-size:23px;
+  background:linear-gradient(145deg,#FFE066,#FFB020);
+  border:2px solid var(--ink);box-shadow:var(--shadow-sm);
+  transform:rotate(-5deg);
+}
+.brand-txt{display:flex;flex-direction:column;min-width:0;line-height:1.16}
+.brand-txt h1{margin:0;font-size:20px;font-weight:900;letter-spacing:-.055em;white-space:nowrap}
+.brand-txt p{margin:1px 0 0;font-size:11px;color:var(--ink-2);font-weight:700;letter-spacing:-.01em;white-space:nowrap}
+.top-actions{margin-left:auto;display:flex;align-items:center;gap:8px;flex:none}
+.today-badge{
+  font-size:11.5px;font-weight:800;letter-spacing:-.01em;color:var(--ink);
+  background:#fff;border:2px solid var(--ink);border-radius:999px;
+  padding:6px 10px;box-shadow:2px 2px 0 var(--ink);white-space:nowrap;
+}
+.today-badge b{color:var(--pc)}
+.pop-btn{
+  display:inline-flex;align-items:center;gap:5px;
+  border:2px solid var(--ink);background:#fff;border-radius:12px;
+  padding:8px 12px;font-size:12.5px;font-weight:900;letter-spacing:-.02em;
+  box-shadow:var(--shadow-sm);transition:transform .08s, box-shadow .08s;
+}
+.pop-btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+.pop-btn.fill{background:var(--pc);color:#fff}
+.pop-btn.ghost{background:#fff}
+.icon-btn{
+  width:40px;height:40px;border-radius:12px;border:2px solid var(--ink);
+  background:#fff;box-shadow:var(--shadow-sm);display:grid;place-items:center;font-size:17px;
+}
+.icon-btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+
+/* ---------- profile tabs ---------- */
+.profile-tabs{
+  max-width:1120px;margin:0 auto;padding:2px 16px 11px;
+  display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;
+}
+.profile-tabs::-webkit-scrollbar{display:none}
+.ptab{
+  flex:none;display:flex;align-items:center;gap:8px;
+  border:2px solid var(--ink);background:#fff;border-radius:14px;
+  padding:7px 11px;box-shadow:2px 2px 0 var(--ink);
+  transition:transform .1s, background .15s;
+}
+.ptab .ptab-emoji{
+  width:26px;height:26px;border-radius:9px;display:grid;place-items:center;
+  background:var(--psoft,#FFE1E7);font-size:14px;
+}
+.ptab-txt{display:flex;flex-direction:column;line-height:1.12;text-align:left}
+.ptab-txt b{font-size:12.5px;font-weight:900;letter-spacing:-.03em;white-space:nowrap}
+.ptab-txt small{font-size:10px;font-weight:700;color:var(--ink-2)}
+.ptab-dot{
+  min-width:19px;height:19px;padding:0 5px;border-radius:999px;
+  background:var(--coral);color:#fff;font-size:10.5px;font-weight:900;
+  display:grid;place-items:center;border:1.5px solid var(--ink);
+}
+.ptab.on{background:var(--pcolor,#FF4D6D);color:#fff;transform:translate(-1px,-1px);box-shadow:3px 3px 0 var(--ink)}
+.ptab.on .ptab-txt small{color:rgba(255,255,255,.85)}
+.ptab.on .ptab-emoji{background:rgba(255,255,255,.9)}
+.ptab.on .ptab-dot{background:#fff;color:var(--ink)}
+.ptab.add{background:transparent;border-style:dashed;box-shadow:none;color:var(--ink-2);font-size:12px;font-weight:800;padding:8px 11px}
+.ptab.add:hover{background:#fff}
+
+/* ---------- main shell ---------- */
+.main{position:relative;z-index:1;max-width:1120px;margin:0 auto;padding:14px 16px 40px;display:flex;flex-direction:column;gap:16px}
+
+/* ---------- hero ---------- */
+.hero{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:12px}
+.card{background:var(--card);border:2px solid var(--ink);border-radius:var(--r);box-shadow:var(--shadow)}
+.gauge-card{
+  padding:16px 18px;position:relative;overflow:hidden;
+  background:
+    radial-gradient(circle at 93% 0%, var(--pc-soft) 0, var(--pc-soft) 34%, transparent 34.5%),
+    #fff;
+  display:flex;align-items:center;gap:16px;
+}
+.donut-wrap{position:relative;width:118px;height:118px;flex:none}
+.donut{width:118px;height:118px;transform:rotate(-90deg)}
+.donut circle{fill:none;stroke-width:13;stroke-linecap:round}
+.donut .bg{stroke:#F0ECF6}
+.donut .fg{stroke:var(--pc);stroke-dasharray:289.03;stroke-dashoffset:289.03;transition:stroke-dashoffset .7s cubic-bezier(.2,.8,.2,1)}
+.donut-label{
+  position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;
+}
+.donut-label b{font-size:27px;font-weight:900;letter-spacing:-.06em;line-height:1}
+.donut-label b i{font-style:normal;font-size:13px;font-weight:900;margin-left:1px}
+.donut-label small{font-size:9.5px;font-weight:800;color:var(--ink-2);letter-spacing:.02em;margin-top:2px}
+.gauge-info{min-width:0;flex:1}
+.gauge-kicker{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:4px}
+.kicker-tag{
+  font-size:10px;font-weight:900;letter-spacing:.02em;color:var(--ink);
+  background:var(--pc-soft);border:1.5px solid var(--ink);border-radius:999px;padding:2px 8px;
+}
+.gauge-title{font-size:17px;font-weight:900;letter-spacing:-.045em;margin:0 0 6px;word-break:keep-all}
+.gauge-sub{display:flex;gap:8px;flex-wrap:wrap;font-size:11px;font-weight:800;color:var(--ink-2);margin-bottom:9px}
+.gauge-sub b{color:var(--ink)}
+.bar{
+  height:14px;border:2px solid var(--ink);border-radius:999px;background:#F6F2FB;overflow:hidden;position:relative;
+}
+.bar>i{
+  display:block;height:100%;width:0%;border-radius:999px;
+  background:repeating-linear-gradient(115deg, var(--pc) 0 9px, color-mix(in srgb,var(--pc) 78%, #fff) 9px 18px);
+  transition:width .7s cubic-bezier(.2,.8,.2,1);
+}
+.bar-cap{display:flex;justify-content:space-between;font-size:10px;font-weight:800;color:var(--ink-3);margin-top:5px}
+
+.stats{display:grid;grid-template-rows:repeat(3,minmax(0,1fr));gap:9px}
+.stat{
+  display:flex;align-items:center;gap:10px;padding:8px 12px;
+  border:2px solid var(--ink);border-radius:16px;background:#fff;box-shadow:var(--shadow-sm);
+  min-height:0;
+}
+.stat-ico{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;font-size:17px;flex:none;border:1.5px solid var(--ink)}
+.stat-txt{display:flex;flex-direction:column;line-height:1.15;min-width:0}
+.stat-txt span{font-size:10.5px;font-weight:800;color:var(--ink-2);white-space:nowrap}
+.stat-txt b{font-size:20px;font-weight:900;letter-spacing:-.05em}
+.stat-txt b em{font-style:normal;font-size:11px;font-weight:800;color:var(--ink-2);margin-left:2px}
+.stat:nth-child(1){background:var(--coral-soft)}
+.stat:nth-child(1) .stat-ico{background:#fff}
+.stat:nth-child(2){background:var(--sun-soft)}
+.stat:nth-child(2) .stat-ico{background:#fff}
+.stat:nth-child(3){background:var(--mint-soft)}
+.stat:nth-child(3) .stat-ico{background:#fff}
+
+/* ---------- section head ---------- */
+.sec-head-display{display:none}
+.sec-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 9px}
+.sec-head h2{margin:0;font-size:15.5px;font-weight:900;letter-spacing:-.045em;display:flex;align-items:center;gap:7px}
+.sec-head h2 .em{font-size:17px}
+.sec-head .hint{font-size:10.5px;font-weight:700;color:var(--ink-3)}
+.mini-btn{
+  border:2px solid var(--ink);background:#fff;border-radius:11px;padding:6px 10px;
+  font-size:11.5px;font-weight:900;letter-spacing:-.02em;box-shadow:2px 2px 0 var(--ink);
+}
+.mini-btn:active{transform:translate(2px,2px);box-shadow:0 0 0 var(--ink)}
+
+/* ---------- books ---------- */
+.book-strip{display:flex;gap:10px;overflow-x:auto;padding:2px 2px 6px;scrollbar-width:none}
+.book-strip::-webkit-scrollbar{display:none}
+.book-card{
+  flex:none;width:258px;text-align:left;background:#fff;border:2px solid var(--ink);border-radius:16px;
+  padding:11px 13px 10px;box-shadow:var(--shadow-sm);position:relative;overflow:hidden;
+  transition:transform .1s;
+}
+.book-card::before{content:"";position:absolute;left:0;top:0;bottom:0;width:7px;background:var(--bc,var(--pc))}
+.book-card:hover{transform:translateY(-2px)}
+.book-card.on{box-shadow:5px 5px 0 var(--ink);background:#FFFDF8}
+.book-top{display:flex;align-items:flex-start;gap:6px}
+.book-title{font-size:13.5px;font-weight:900;letter-spacing:-.035em;margin:0 0 2px;padding-left:6px;line-height:1.25;word-break:keep-all}
+.book-meta{font-size:10px;font-weight:700;color:var(--ink-2);padding-left:6px;margin-bottom:7px}
+.book-bar{height:9px;border:1.5px solid var(--ink);border-radius:999px;background:#F5F1FA;overflow:hidden;margin-left:6px}
+.book-bar>i{display:block;height:100%;background:var(--bc,var(--pc));border-radius:999px;transition:width .5s}
+.book-foot{display:flex;justify-content:space-between;align-items:center;margin-top:4px;padding-left:6px;font-size:9.5px;font-weight:800;color:var(--ink-2)}
+.book-foot b{font-size:11px;color:var(--ink)}
+.book-edit{
+  position:absolute;top:7px;right:7px;width:24px;height:24px;border-radius:8px;
+  border:1.5px solid var(--ink);background:#fff;display:grid;place-items:center;font-size:11px;
+}
+.book-card.on .book-edit{background:#fff}
+.book-add{
+  flex:none;width:112px;min-height:98px;border:2px dashed var(--ink-3);border-radius:16px;
+  background:rgba(255,255,255,.6);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+  color:var(--ink-2);font-size:11px;font-weight:800;
+}
+.book-add b{font-size:20px;font-weight:900;line-height:1}
+.book-add:hover{border-color:var(--ink);color:var(--ink);background:#fff}
+
+/* ---------- review panel ---------- */
+.review-card{padding:14px 16px 15px;position:relative;overflow:hidden}
+.review-head{display:flex;align-items:center;gap:8px;margin-bottom:4px;flex-wrap:wrap}
+.review-head h2{margin:0;font-size:16.5px;font-weight:900;letter-spacing:-.05em;display:flex;align-items:center;gap:7px}
+.review-head h2 .em{font-size:19px}
+.count-pill{
+  min-width:24px;height:24px;padding:0 8px;border-radius:999px;border:2px solid var(--ink);
+  background:var(--coral);color:#fff;font-size:12.5px;font-weight:900;display:grid;place-items:center;
+}
+.review-head .spacer{flex:1}
+.seg{display:flex;border:2px solid var(--ink);border-radius:11px;overflow:hidden;background:#fff;flex:none}
+.seg button{padding:5px 9px;font-size:11px;font-weight:900;color:var(--ink-2);border:0}
+.seg button+button{border-left:2px solid var(--ink)}
+.seg button.on{background:var(--ink);color:#fff}
+.review-sub{font-size:10.5px;font-weight:700;color:var(--ink-2);margin:0 0 10px;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.cycle-chip{background:#F7F3FB;border:1px solid #DCD4EA;border-radius:999px;padding:2px 7px;font-weight:800;font-size:10px;color:var(--ink-2)}
+.review-list{display:flex;flex-direction:column;gap:7px}
+.rev-row{
+  display:flex;align-items:center;gap:10px;padding:8px 10px;border:2px solid var(--ink);border-radius:13px;
+  background:#FFFDFB;cursor:pointer;transition:transform .08s, background .15s;
+}
+.rev-row:hover{background:#FFF6F8}
+.rev-row.overdue{border-color:var(--coral);background:#FFF4F6}
+.rev-check{
+  width:26px;height:26px;flex:none;border:2px solid var(--ink);border-radius:8px;background:#fff;
+  display:grid;place-items:center;font-size:12px;font-weight:900;color:transparent;transition:.15s;
+  box-shadow:2px 2px 0 var(--ink);
+}
+.rev-row:hover .rev-check{color:var(--ink-3)}
+.rev-prob{
+  width:38px;height:34px;flex:none;border:2px solid var(--ink);border-radius:10px;background:#fff;
+  display:grid;place-items:center;font-size:15px;font-weight:900;letter-spacing:-.04em;
+}
+.rev-info{display:flex;flex-direction:column;line-height:1.22;min-width:0;flex:1}
+.rev-info b{font-size:11.5px;font-weight:900;letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rev-info span{font-size:10px;font-weight:700;color:var(--ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rev-due{font-size:10px;font-weight:900;color:var(--ink-2);white-space:nowrap;flex:none}
+.rev-due.today{color:#fff;background:var(--coral);border:1.5px solid var(--ink);border-radius:999px;padding:2px 7px}
+.rev-due.late{color:var(--coral)}
+.stage{
+  flex:none;font-size:9.5px;font-weight:900;border:1.5px solid var(--ink);border-radius:999px;padding:2px 6px;white-space:nowrap;
+}
+.stage.s1{background:var(--coral-soft)}
+.stage.s2{background:var(--blue-soft)}
+.stage.s3{background:var(--purple-soft)}
+.empty{
+  display:flex;flex-direction:column;align-items:center;gap:5px;padding:20px 10px 18px;text-align:center;
+  border:2px dashed #CFC7DE;border-radius:14px;background:#FFFDF8;
+}
+.empty .big{font-size:28px;line-height:1}
+.empty b{font-size:13px;font-weight:900;letter-spacing:-.02em}
+.empty span{font-size:11px;font-weight:700;color:var(--ink-2);word-break:keep-all}
+.empty .mini-btn{margin-top:5px}
+
+/* ---------- units ---------- */
+.legend{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:10px;font-weight:700;color:var(--ink-2);margin:-2px 0 9px}
+.legend .dot{display:inline-block;width:8px;height:8px;border-radius:3px;border:1.5px solid var(--ink);margin-right:3px;vertical-align:-1px}
+.unit-list{display:flex;flex-direction:column;gap:8px}
+.unit{
+  background:#fff;border:2px solid var(--ink);border-radius:15px;box-shadow:3px 3px 0 var(--ink);
+  padding:11px 13px;display:flex;gap:11px;align-items:flex-start;
+}
+.unit.done{background:#FFFDF7}
+.unit-check{
+  width:30px;height:30px;flex:none;border:2px solid var(--ink);border-radius:10px;background:#fff;
+  display:grid;place-items:center;font-size:14px;font-weight:900;color:transparent;
+  box-shadow:2px 2px 0 var(--ink);margin-top:1px;
+}
+.unit.done .unit-check{background:var(--mint);color:#fff}
+.unit-main{flex:1;min-width:0}
+.unit-top{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.unit-name{font-size:13.5px;font-weight:900;letter-spacing:-.035em;word-break:keep-all}
+.unit.done .unit-name{color:var(--ink)}
+.tag{
+  font-size:9px;font-weight:900;border:1.5px solid var(--ink);border-radius:999px;padding:1.5px 6px;white-space:nowrap;
+}
+.tag.done{background:var(--mint);color:#fff}
+.tag.wip{background:#fff}
+.tag.over{background:var(--coral);color:#fff}
+.unit-meta{font-size:10px;font-weight:700;color:var(--ink-2);margin-top:2px;display:flex;gap:7px;flex-wrap:wrap}
+.unit-meta b{color:var(--ink)}
+.wrong-row{display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin-top:7px}
+.wrong-lbl{font-size:9.5px;font-weight:900;color:var(--ink-2);letter-spacing:.01em;margin-right:1px}
+.wchip{
+  display:inline-flex;align-items:center;gap:2px;
+  border:1.5px solid var(--ink);border-radius:8px;background:#fff;
+  padding:1px 6px;font-size:11px;font-weight:900;letter-spacing:-.02em;
+}
+.wchip i{font-style:normal;font-size:9px;font-weight:900;color:#fff;background:var(--ink);border-radius:5px;padding:0 3px;margin-left:1px}
+.wchip.hot{background:var(--coral);color:#fff;box-shadow:2px 2px 0 var(--ink)}
+.wchip.hot i{background:#fff;color:var(--coral)}
+.wchip.none{background:#F6F2FB;color:var(--ink-3);border-color:#D8D0E6;font-weight:800}
+.memo{
+  margin-top:7px;font-size:10.5px;font-weight:700;color:var(--ink-2);background:#FBF7FF;
+  border-left:3px solid var(--purple);border-radius:0 8px 8px 0;padding:4px 8px;word-break:keep-all;
+}
+.unit-side{display:flex;flex-direction:column;align-items:flex-end;gap:6px;flex:none}
+.next-rev{font-size:9.5px;font-weight:900;color:var(--ink-2);text-align:right;line-height:1.3}
+.next-rev b{color:var(--pc)}
+.unit-btns{display:flex;gap:5px}
+.tiny-btn{
+  border:1.5px solid var(--ink);background:#fff;border-radius:8px;padding:3px 7px;font-size:10px;font-weight:900;
+  box-shadow:1.5px 1.5px 0 var(--ink);
+}
+.tiny-btn:active{transform:translate(1px,1px);box-shadow:0 0 0 var(--ink)}
+.tiny-btn.danger{color:var(--coral)}
+.unit-legend-note{font-size:10px;font-weight:700;color:var(--ink-3);margin-top:9px;text-align:right}
+
+/* ---------- modal ---------- */
+.modal-root{position:fixed;inset:0;z-index:80;display:none}
+.modal-root.open{display:block}
+.overlay{position:absolute;inset:0;background:rgba(30,27,46,.45);backdrop-filter:blur(3px);animation:fade .18s ease}
+.sheet{
+  position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+  width:min(440px,calc(100vw - 28px));max-height:calc(100dvh - 40px);overflow:auto;
+  background:var(--cream);border:2px solid var(--ink);border-radius:22px;box-shadow:6px 6px 0 var(--ink);
+  padding:17px 17px 15px;animation:pop .2s cubic-bezier(.2,.9,.3,1.2);
+}
+.sheet.wide{width:min(620px,calc(100vw - 24px))}
+@keyframes pop{from{opacity:0;transform:translate(-50%,-46%) scale(.97)}to{opacity:1;transform:translate(-50%,-50%) scale(1)}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+.sheet-head{display:flex;align-items:flex-start;gap:8px;margin-bottom:12px}
+.sheet-head h3{margin:0;font-size:17px;font-weight:900;letter-spacing:-.045em;flex:1}
+.sheet-head p{margin:3px 0 0;font-size:10.5px;font-weight:700;color:var(--ink-2)}
+.x-btn{width:32px;height:32px;border:2px solid var(--ink);border-radius:10px;background:#fff;font-size:15px;font-weight:900;flex:none;display:grid;place-items:center}
+.field{margin-bottom:10px}
+.field label{display:block;font-size:11px;font-weight:900;color:var(--ink);margin-bottom:4px;letter-spacing:-.01em}
+.field input,.field textarea,.field select{
+  width:100%;border:2px solid var(--ink);border-radius:11px;background:#fff;padding:9px 10px;
+  font-size:13px;font-weight:700;outline:none;box-shadow:2px 2px 0 rgba(30,27,46,.12);
+}
+.field input:focus,.field textarea:focus,.field select:focus{box-shadow:2px 2px 0 var(--ink);border-color:var(--ink)}
+.field textarea{resize:vertical;min-height:62px;line-height:1.45}
+.field .help{font-size:10px;font-weight:700;color:var(--ink-3);margin-top:3px;display:block}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.row-inline{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.switch{
+  display:inline-flex;align-items:center;gap:8px;border:2px solid var(--ink);border-radius:12px;background:#fff;
+  padding:7px 10px;font-size:12px;font-weight:900;box-shadow:2px 2px 0 rgba(30,27,46,.12);cursor:pointer;
+}
+.switch input{width:17px;height:17px;accent-color:var(--mint);margin:0}
+.swatches{display:flex;gap:7px;flex-wrap:wrap}
+.swatch{width:30px;height:30px;border-radius:10px;border:2px solid var(--ink);box-shadow:2px 2px 0 var(--ink);position:relative}
+.swatch input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.swatch:has(input:checked)::after{
+  content:"✓";position:absolute;inset:0;display:grid;place-items:center;color:#fff;font-weight:900;font-size:14px;
+  text-shadow:0 1px 2px rgba(0,0,0,.35);
+}
+.form-err{color:var(--coral);font-size:11px;font-weight:900;margin:-3px 0 8px;display:none}
+.form-err.on{display:block}
+.sheet-actions{display:flex;gap:8px;margin-top:13px;align-items:center}
+.sheet-actions .spacer{flex:1}
+.btn{
+  border:2px solid var(--ink);border-radius:12px;padding:10px 14px;font-size:13px;font-weight:900;
+  letter-spacing:-.02em;box-shadow:var(--shadow-sm);background:#fff;
+}
+.btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+.btn.primary{background:var(--pc);color:#fff}
+.btn.ink{background:var(--ink);color:#fff}
+.btn.full{width:100%;justify-content:center;text-align:center}
+.btn.danger{background:var(--coral);color:#fff}
+.btn.small{padding:7px 10px;font-size:11.5px;box-shadow:2px 2px 0 var(--ink)}
+.divider{height:2px;background:repeating-linear-gradient(90deg,var(--ink) 0 5px,transparent 5px 10px);opacity:.18;margin:14px 0}
+.set-row{display:flex;align-items:center;gap:8px;justify-content:space-between;padding:8px 0}
+.set-row .lbl{font-size:12px;font-weight:900}
+.set-row .sub{font-size:10px;font-weight:700;color:var(--ink-2);margin-top:1px}
+.cycle-inputs{display:flex;gap:6px;align-items:center}
+.cycle-inputs input{width:56px;border:2px solid var(--ink);border-radius:9px;padding:6px 7px;font-size:12px;font-weight:900;text-align:center;background:#fff}
+.cycle-inputs span{font-size:11px;font-weight:900;color:var(--ink-2)}
+.danger-zone{border:2px dashed var(--coral);border-radius:13px;padding:9px 10px;background:#FFF5F7;margin-top:10px}
+.danger-zone b{font-size:11.5px;display:block;margin-bottom:2px}
+.danger-zone p{margin:0 0 7px;font-size:10px;font-weight:700;color:var(--ink-2)}
+.danger-zone .row{display:flex;gap:6px;flex-wrap:wrap}
+
+/* ---------- summary card ---------- */
+.summary-wrap{background:#fff;border:2px solid var(--ink);border-radius:16px;padding:15px 15px 14px;position:relative;overflow:hidden}
+.summary-wrap::before{content:"";position:absolute;left:0;right:0;top:0;height:8px;background:repeating-linear-gradient(90deg,var(--coral) 0 14px,var(--sun) 14px 28px,var(--mint) 28px 42px,var(--blue) 42px 56px)}
+.sum-top{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin-top:4px;padding-bottom:9px;border-bottom:2px dashed #DAD2E8}
+.sum-kicker{font-size:9.5px;font-weight:900;color:var(--ink-2);letter-spacing:.04em}
+.sum-title{font-size:19px;font-weight:900;letter-spacing:-.05em;margin:1px 0 3px;line-height:1.2}
+.sum-sub{font-size:10.5px;font-weight:800;color:var(--ink-2)}
+.sum-stamp{
+  flex:none;border:2px solid var(--ink);border-radius:12px;padding:5px 8px;text-align:center;
+  background:var(--sun-soft);transform:rotate(3deg);
+}
+.sum-stamp b{display:block;font-size:16px;font-weight:900;letter-spacing:-.05em;line-height:1.1}
+.sum-stamp span{font-size:8.5px;font-weight:900;color:var(--ink-2)}
+.sum-sec{margin-top:10px}
+.sum-sec h4{margin:0 0 5px;font-size:11px;font-weight:900;letter-spacing:-.01em;display:flex;align-items:center;gap:5px}
+.sum-sec h4 .n{background:var(--ink);color:#fff;border-radius:999px;font-size:9px;padding:1px 6px}
+.sum-chip-row{display:flex;gap:5px;flex-wrap:wrap}
+.sum-chip{
+  border:1.5px solid var(--ink);border-radius:8px;padding:2px 7px;font-size:11px;font-weight:900;background:#fff;
+  display:inline-flex;gap:4px;align-items:center;
+}
+.sum-chip.hot{background:var(--coral);color:#fff}
+.sum-chip.hot em{font-style:normal;font-size:9px;background:#fff;color:var(--coral);border-radius:4px;padding:0 3px}
+.sum-unit{display:flex;gap:6px;align-items:baseline;font-size:10.5px;padding:3px 0;border-bottom:1px solid #F1ECF7}
+.sum-unit:last-child{border-bottom:0}
+.sum-unit .nm{font-weight:900;letter-spacing:-.02em;flex:none;max-width:52%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sum-unit .pg{color:var(--ink-3);font-weight:700;flex:none;font-size:9.5px}
+.sum-unit .nums{margin-left:auto;font-weight:900;display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end}
+.sum-box{background:#FBF7FF;border:1.5px solid #DCD3EC;border-radius:10px;padding:7px 9px;font-size:10.5px;font-weight:700;color:var(--ink-2);line-height:1.55;word-break:keep-all}
+.sum-note{font-size:9.5px;color:var(--ink-3);font-weight:700;margin-top:8px;display:flex;justify-content:space-between;gap:8px}
+.copy-hint{font-size:10px;font-weight:800;color:var(--mint);margin-top:8px;text-align:center;min-height:13px}
+
+/* ---------- toast ---------- */
+.toast{
+  position:fixed;left:50%;bottom:22px;transform:translate(-50%,18px);z-index:120;
+  background:var(--ink);color:#fff;border-radius:12px;padding:10px 15px;font-size:12px;font-weight:800;
+  letter-spacing:-.02em;box-shadow:0 12px 26px -12px rgba(0,0,0,.5);
+  opacity:0;pointer-events:none;transition:opacity .2s, transform .2s;max-width:calc(100vw - 32px);text-align:center;
+}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+
+/* ---------- footer ---------- */
+.foot{
+  max-width:1120px;margin:0 auto;padding:0 16px 26px;font-size:10px;font-weight:700;color:var(--ink-3);
+  display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;position:relative;z-index:1;
+}
+.foot b{color:var(--ink-2)}
+
+/* ---------- print ---------- */
+#printArea{display:none}
+@media print{
+  body{background:#fff}
+  body::before{display:none}
+  .app,.foot,.modal-root,.toast{display:none!important}
+  #printArea{display:block!important;padding:0;margin:0}
+  #printArea .summary-wrap{box-shadow:none;border-width:1.5px;page-break-inside:avoid;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  @page{margin:12mm}
+}
+
+/* ---------- responsive ---------- */
+@media (max-width:900px){
+  .hero{grid-template-columns:1fr}
+  .stats{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:none}
+  .stat{flex-direction:column;align-items:flex-start;gap:4px;padding:8px 9px}
+  .stat-ico{width:26px;height:26px;border-radius:8px;font-size:13px}
+  .stat-txt b{font-size:18px}
+}
+@media (max-width:560px){
+  .topbar-in{padding:8px 13px 6px;gap:8px}
+  .logo{width:38px;height:38px;font-size:20px;border-radius:12px}
+  .brand-txt h1{font-size:17px;overflow:hidden;text-overflow:ellipsis}
+  .brand-txt p{display:none}
+  .today-badge{font-size:10px;padding:4px 8px}
+  .pop-btn{padding:7px 9px;font-size:11px}
+  .icon-btn{width:35px;height:35px;font-size:15px;border-radius:10px}
+  .profile-tabs{padding:1px 13px 9px;gap:6px}
+  .ptab{padding:6px 8px;gap:6px;border-radius:12px}
+  .ptab .ptab-emoji{width:23px;height:23px;font-size:12px}
+  .ptab-txt b{font-size:11.5px}
+  .ptab-txt small{font-size:9px}
+  .main{padding:11px 13px 32px;gap:14px}
+  .gauge-card{padding:13px 14px;gap:11px}
+  .donut-wrap,.donut{width:96px;height:96px}
+  .donut-label b{font-size:22px}
+  .donut-label small{font-size:8.5px}
+  .gauge-title{font-size:15px}
+  .gauge-sub{font-size:10px;gap:6px}
+  .gauge-sub .hide-s{display:none}
+  .stat-txt span{font-size:9.5px;white-space:normal;line-height:1.15}
+  .stat-txt b{font-size:17px}
+  .stat-txt b em{font-size:9px}
+  .sec-head h2{font-size:14.5px}
+  .mini-btn{font-size:11px;padding:5px 8px}
+  .book-card{width:232px;padding:10px 11px 9px}
+  .book-title{font-size:12.5px}
+  .review-card{padding:12px 12px 13px}
+  .review-head h2{font-size:15px}
+  .review-head h2 .em{font-size:17px}
+  .seg button{padding:4px 7px;font-size:10px}
+  .rev-row{gap:7px;padding:7px 8px}
+  .rev-prob{width:33px;height:31px;font-size:13.5px}
+  .rev-info b{font-size:10.5px}
+  .rev-info span{font-size:9px}
+  .stage{font-size:9px;padding:1px 5px}
+  .rev-due{font-size:9px}
+  .unit{padding:10px 10px;gap:8px}
+  .unit-name{font-size:12.5px}
+  .unit-meta{font-size:9.5px;gap:5px}
+  .unit-check{width:27px;height:27px;font-size:12px;border-radius:9px}
+  .unit-side{gap:4px}
+  .next-rev{font-size:9px}
+  .tiny-btn{font-size:9.5px;padding:2px 6px}
+  .memo{font-size:10px}
+  .sheet{padding:15px 14px 13px;border-radius:19px;max-height:calc(100dvh - 26px)}
+  .sheet.wide{width:calc(100vw - 20px)}
+  .grid2{gap:7px}
+  .summary-wrap{padding:13px 12px}
+  .sum-title{font-size:17px}
+}
+@media (max-width:430px){
+  .today-badge{display:none}
+}
+@media (max-width:380px){
+  .hide-xs{display:none}
+  .stats{gap:6px}
+  .stat{padding:7px 7px}
+  .stat-ico{width:22px;height:22px;font-size:11px;border-width:1px}
+  .stat-txt b{font-size:15px}
+  .stat-txt b em{display:none}
+  .stat-txt span{font-size:8.5px}
+  .gauge-card{flex-direction:column;align-items:flex-start;gap:9px}
+  .donut-wrap,.donut{width:88px;height:88px;align-self:center}
+  .gauge-info{width:100%}
+  .rev-info span{display:none}
+  .seg button{padding:4px 6px;font-size:9.5px}
+  .legend{font-size:9px}
+  .unit-name{font-size:11.5px}
+  .unit-meta .hide-xs2{display:none}
+  .unit{flex-wrap:wrap}
+  .unit-side{flex-basis:100%;width:100%;flex-direction:row;align-items:center;justify-content:space-between;gap:8px;border-top:1px dashed #E4DCEE;padding-top:7px;margin-top:2px}
+  .next-rev{text-align:left;font-size:9.5px}
+  .unit-btns{margin-left:auto}
+  .sum-top{flex-direction:column}
+  .sum-stamp{transform:none;align-self:flex-start}
+}
+</style>
+</head>
+<body>
+
+<div id="app" class="app">
+  <header class="topbar">
+    <div class="topbar-in">
+      <div class="brand">
+        <div class="logo" aria-hidden="true">📘</div>
+        <div class="brand-txt">
+          <h1>교재 진도 보드</h1>
+          <p>틀린 문제는 다시, 진도는 쑥쑥</p>
+        </div>
+      </div>
+      <div class="top-actions">
+        <span class="today-badge" id="todayBadge"></span>
+        <button class="pop-btn ghost" data-act="summary" type="button"><span aria-hidden="true">🧾</span><span class="hide-xs">오답 카드</span></button>
+        <button class="icon-btn" data-act="settings" aria-label="설정" type="button">⚙️</button>
+      </div>
+    </div>
+    <nav class="profile-tabs" id="profileTabs" aria-label="아이·과목 선택"></nav>
+  </header>
+
+  <main class="main">
+    <section class="hero" id="hero" aria-label="진도 요약"></section>
+
+    <section class="books-sec" aria-label="교재">
+      <div class="sec-head">
+        <h2><span class="em" aria-hidden="true">📚</span> 교재</h2>
+        <button class="mini-btn" data-act="add-book" type="button">＋ 교재 추가</button>
+      </div>
+      <div class="book-strip" id="bookStrip"></div>
+    </section>
+
+    <section class="review-card card" id="reviewPanel" aria-label="오늘 다시 풀 문제"></section>
+
+    <section class="units-sec" aria-label="단원 진도">
+      <div class="sec-head">
+        <h2><span class="em" aria-hidden="true">✅</span> 단원 진도</h2>
+        <button class="mini-btn" data-act="add-unit" type="button">＋ 단원 추가</button>
+      </div>
+      <div class="legend">
+        <span><i class="dot" style="background:#FF4D6D"></i>2회 이상 틀린 반복 오답</span>
+        <span><i class="dot" style="background:#12B886"></i>완료 단원</span>
+        <span>복습 주기 <span id="legendCycle">+1 → +3 → +7일</span></span>
+      </div>
+      <div class="unit-list" id="unitList"></div>
+      <p class="unit-legend-note">단원을 완료하면 기록한 오답이 자동으로 복습 일정에 올라가요.</p>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <span>모든 기록은 이 브라우저(<b>localStorage</b>)에만 저장돼요.</span>
+    <span>교재 진도 보드 · 만든 날 <b id="builtDate">2026-12-05</b></span>
+  </footer>
+</div>
+
+<div id="modalRoot" class="modal-root" aria-live="polite"></div>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<div id="printArea"></div>
+
+<script>
+(function(){
+'use strict';
+
+/* ============================================================
+   0. utils
+   ============================================================ */
+var $ = function(sel, root){ return (root||document).querySelector(sel); };
+var $$ = function(sel, root){ return Array.prototype.slice.call((root||document).querySelectorAll(sel)); };
+var uidSeq = 0;
+function uid(p){ uidSeq++; return p + '_' + Date.now().toString(36) + uidSeq.toString(36); }
+function pad2(n){ return (n<10?'0':'') + n; }
+function isoOf(d){ return d.getFullYear() + '-' + pad2(d.getMonth()+1) + '-' + pad2(d.getDate()); }
+function todayISO(){ return isoOf(new Date()); }
+function parseISO(s){ var p = String(s||'').split('-'); return new Date(+p[0], (+p[1]||1)-1, +p[2]||1); }
+function addDays(iso, n){
+  var d = parseISO(iso);
+  if(isNaN(d.getTime())) d = new Date();
+  d.setDate(d.getDate() + n);
+  return isoOf(d);
+}
+function diffDays(iso){
+  var a = parseISO(todayISO()).getTime();
+  var b = parseISO(iso).getTime();
+  return Math.round((b - a) / 86400000);
+}
+function fmtShort(iso){
+  var d = parseISO(iso);
+  if(isNaN(d.getTime())) return iso;
+  return (d.getMonth()+1) + '/' + d.getDate();
+}
+function fmtLong(iso){
+  var d = parseISO(iso);
+  if(isNaN(d.getTime())) return iso;
+  var wd = ['일','월','화','수','목','금','토'][d.getDay()];
+  return (d.getMonth()+1) + '월 ' + d.getDate() + '일 (' + wd + ')';
+}
+function esc(s){
+  return String(s == null ? '' : s)
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+    .replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+}
+function clamp(n, a, b){ return Math.max(a, Math.min(b, n)); }
+var COLORS = {
+  coral:  {c:'#FF4D6D', soft:'#FFE1E7', name:'코랄'},
+  blue:   {c:'#3A6BFF', soft:'#E3EBFF', name:'블루'},
+  mint:   {c:'#12B886', soft:'#DDF7EE', name:'민트'},
+  purple: {c:'#8A5CFF', soft:'#EEE6FF', name:'퍼플'},
+  sun:    {c:'#FFB020', soft:'#FFF0D1', name:'선샤인'}
+};
+function colorOf(k){ return COLORS[k] || COLORS.coral; }
+function subjectEmoji(s){
+  var m = {'수학':'📐','영어':'📖','국어':'✏️','과학':'🔬','사회':'🌍','코딩':'💻'};
+  return m[s] || '📘';
+}
+function parseNums(str){
+  var out = {}, list = [];
+  String(str||'').split(/[,\u3001\s\/·]+/).forEach(function(tok){
+    if(!tok) return;
+    var m = tok.match(/^(\d+)\s*[-~]\s*(\d+)$/);
+    if(m){
+      var a = parseInt(m[1],10), b = parseInt(m[2],10);
+      if(a>b){ var t=a; a=b; b=t; }
+      if(b-a > 200) b = a+200;
+      for(var i=a; i<=b; i++){ if(!out[i]){ out[i]=1; list.push(i); } }
+    } else if(/^\d+$/.test(tok)){
+      var n = parseInt(tok,10);
+      if(!out[n]){ out[n]=1; list.push(n); }
+    }
+  });
+  list.sort(function(x,y){ return x-y; });
+  return list;
+}
+
+/* ============================================================
+   1. state
+   ============================================================ */
+var KEY = 'workbook-tracker.v1';
+var S = null;
+var reviewView = 'today';   // today | all
+
+function seed(){
+  var t = todayISO();
+  var b1id = 'bk_didimdol', b2id = 'bk_blacklabel';
+  var p1 = {id:'pf_jiwoo', name:'지우', grade:'초5', subject:'수학', color:'coral'};
+  var p2 = {id:'pf_haneul', name:'하늘', grade:'중3', subject:'영어', color:'blue'};
+  var books = [
+    {id:b1id, profileId:p1.id, title:'디딤돌 최상위 5-2', subject:'수학', totalUnits:6, totalPages:168, start:'2026-11-10', color:'coral'},
+    {id:b2id, profileId:p2.id, title:'블랙라벨 중3 영어', subject:'영어', totalUnits:8, totalPages:200, start:'2026-11-03', color:'blue'}
+  ];
+  function U(bookId, name, from, to, done, wrong, memo, daysAgo){
+    return {
+      id: uid('un'), bookId:bookId, name:name, from:from, to:to,
+      done:!!done, wrong:wrong||[], memo:memo||'',
+      completedAt: done ? addDays(t, -(daysAgo||0)) : null,
+      createdAt: addDays(t, -(daysAgo||0) - 1)
+    };
+  }
+  var units = [
+    U(b1id,'1단원 자연수의 혼합계산',12,29,true,[3,7,12],'7번: 괄호 먼저 계산하는 순서 실수',6),
+    U(b1id,'2단원 약수와 배수',30,49,true,[3,15,22],"22번: '가장 작은' 조건 놓침",4),
+    U(b1id,'3단원 규칙과 대응',50,67,true,[7,9],'',2),
+    U(b1id,'4단원 약분과 통분',68,89,true,[2,7],'통분 후 약분 마무리를 자주 빼먹음',1),
+    U(b1id,'5단원 분모가 다른 분수의 덧셈과 뺄셈',90,111,false,[],'이번 주 목표! 화·목 저녁 30분',0),
+    U(b1id,'6단원 다각형의 둘레와 넓이',112,135,false,[],'다음 주 시작',0),
+    U(b2id,'Chapter 1 관계대명사',8,32,true,[5,11],'whose / of which 구분',5),
+    U(b2id,'Chapter 2 관계부사',33,56,true,[2],'',3),
+    U(b2id,'Chapter 3 가정법',57,84,true,[11,18],'18번: 혼합 가정법 시제',1),
+    U(b2id,'Chapter 4 분사구문',85,108,false,[],'',0),
+    U(b2id,'Chapter 5 비교 구문',109,132,false,[],'',0),
+    U(b2id,'Chapter 6 접속사·전치사',133,156,false,[],'',0),
+    U(b2id,'Chapter 7 어휘·숙어',157,178,false,[],'',0),
+    U(b2id,'Chapter 8 실전 모의고사',179,200,false,[],'',0)
+  ];
+  var reviews = [];
+  var offs = [-2,0,0,1,0,3,0,-1,2,0,0,1,-1,0,2];
+  var k = 0;
+  units.forEach(function(u){
+    if(!u.done) return;
+    u.wrong.forEach(function(p){
+      reviews.push({
+        id: uid('rv'), unitId:u.id, bookId:u.bookId, problem:p, stage:1,
+        due: addDays(t, offs[k++ % offs.length]), done:false, doneAt:null
+      });
+    });
+  });
+  function promote(unitIdx, problem, toStage, dueOffset){
+    var u = units[unitIdx];
+    var idx = -1;
+    for(var i=0;i<reviews.length;i++){
+      if(reviews[i].unitId===u.id && reviews[i].problem===problem && !reviews[i].done){ idx=i; break; }
+    }
+    if(idx < 0) return;
+    var base = reviews[idx];
+    for(var s=1; s<toStage; s++){
+      reviews.push({
+        id: uid('rv'), unitId:base.unitId, bookId:base.bookId, problem:base.problem,
+        stage:s, due: addDays(t, -2), done:true, doneAt: addDays(t, -2)
+      });
+    }
+    reviews[idx] = Object.assign({}, base, {stage:toStage, due:addDays(t, dueOffset)});
+  }
+  promote(0, 3, 2, 0);    // 1단원 3번 → 2일차 복습 오늘
+  promote(2, 7, 3, 0);    // 3단원 7번 → 3일차 복습 오늘
+  return {
+    v: 1,
+    profiles: [p1, p2],
+    books: books,
+    units: units,
+    reviews: reviews,
+    intervals: [1,3,7],
+    activeProfile: p1.id,
+    activeBook: (function(){ var o = {}; o[p1.id]=b1id; o[p2.id]=b2id; return o; })()
+  };
+}
+
+function load(){
+  try{
+    var raw = localStorage.getItem(KEY);
+    if(raw){
+      var d = JSON.parse(raw);
+      if(d && d.profiles && d.books && d.units && d.reviews){
+        if(!d.intervals || d.intervals.length !== 3) d.intervals = [1,3,7];
+        if(!d.activeBook) d.activeBook = {};
+        return d;
+      }
+    }
+  }catch(e){ /* corrupt -> reseed */ }
+  return seed();
+}
+function save(){
+  try{ localStorage.setItem(KEY, JSON.stringify(S)); }
+  catch(e){ toast('저장 공간을 쓸 수 없어요'); }
+}
+
+/* ============================================================
+   2. selectors
+   ============================================================ */
+function profileById(id){ for(var i=0;i<S.profiles.length;i++){ if(S.profiles[i].id===id) return S.profiles[i]; } return null; }
+function bookById(id){ for(var i=0;i<S.books.length;i++){ if(S.books[i].id===id) return S.books[i]; } return null; }
+function unitById(id){ for(var i=0;i<S.units.length;i++){ if(S.units[i].id===id) return S.units[i]; } return null; }
+function profileOfBook(b){ return b ? profileById(b.profileId) : null; }
+function booksOf(pid){ return S.books.filter(function(b){ return b.profileId===pid; }); }
+function unitsOf(bid){ return S.units.filter(function(u){ return u.bookId===bid; }); }
+function activeProfile(){
+  var p = profileById(S.activeProfile);
+  if(!p){ p = S.profiles[0] || null; if(p) S.activeProfile = p.id; }
+  return p;
+}
+function activeBook(){
+  var p = activeProfile();
+  if(!p) return null;
+  var list = booksOf(p.id);
+  var b = bookById(S.activeBook[p.id]);
+  if(!b || b.profileId !== p.id){ b = list[0] || null; if(b) S.activeBook[p.id] = b.id; }
+  return b;
+}
+function pagesOf(u){
+  var a = parseInt(u.from,10), b = parseInt(u.to,10);
+  if(isNaN(a) || isNaN(b) || b < a) return 0;
+  return b - a + 1;
+}
+function bookProgress(b){
+  var us = unitsOf(b.id);
+  var done = us.filter(function(u){ return u.done; });
+  var totalUnits = Math.max(parseInt(b.totalUnits,10) || 0, us.length);
+  var donePages = done.reduce(function(s,u){ return s + pagesOf(u); }, 0);
+  var totalPages = parseInt(b.totalPages,10) || donePages || 0;
+  var unitPct = totalUnits ? Math.round(done.length / totalUnits * 100) : 0;
+  var pagePct = totalPages ? Math.round(donePages / totalPages * 100) : 0;
+  return {
+    units: us.length, doneUnits: done.length, totalUnits: totalUnits,
+    donePages: donePages, totalPages: totalPages,
+    pct: clamp(unitPct, 0, 100), pagePct: clamp(pagePct, 0, 100)
+  };
+}
+function pendingReviews(pid){
+  var bids = {};
+  booksOf(pid).forEach(function(b){ bids[b.id] = 1; });
+  return S.reviews.filter(function(r){
+    return !r.done && bids[r.bookId];
+  });
+}
+function dueTodayReviews(pid){
+  var t = todayISO();
+  return pendingReviews(pid).filter(function(r){ return r.due <= t; })
+    .sort(function(a,b){
+      if(a.due !== b.due) return a.due < b.due ? -1 : 1;
+      if(a.stage !== b.stage) return a.stage - b.stage;
+      return a.problem - b.problem;
+    });
+}
+function allPendingSorted(pid){
+  return pendingReviews(pid).slice().sort(function(a,b){
+    if(a.due !== b.due) return a.due < b.due ? -1 : 1;
+    if(a.stage !== b.stage) return a.stage - b.stage;
+    return a.problem - b.problem;
+  });
+}
+function repeatMapOfBook(bid){
+  var map = {};
+  unitsOf(bid).forEach(function(u){
+    u.wrong.forEach(function(p){
+      if(!map[p]) map[p] = {count:0, units:[]};
+      map[p].count++;
+      map[p].units.push(u.name);
+    });
+  });
+  return map;
+}
+function repeatCountOfBook(bid){
+  var map = repeatMapOfBook(bid), n = 0;
+  Object.keys(map).forEach(function(p){ if(map[p].count >= 2) n++; });
+  return n;
+}
+function reviewsOfUnit(uid){
+  return S.reviews.filter(function(r){ return r.unitId===uid && !r.done; })
+    .sort(function(a,b){ return a.due < b.due ? -1 : (a.due > b.due ? 1 : a.stage-b.stage); });
+}
+function weekDoneUnits(pid){
+  var t = todayISO(), from = addDays(t, -6);
+  var bids = {};
+  booksOf(pid).forEach(function(b){ bids[b.id]=1; });
+  return S.units.filter(function(u){
+    return u.done && bids[u.bookId] && u.completedAt && u.completedAt >= from && u.completedAt <= t;
+  });
+}
+function dueLabel(iso){
+  var d = diffDays(iso);
+  if(d === 0) return '오늘';
+  if(d < 0) return (-d) + '일 지남';
+  return 'D-' + d;
+}
+
+/* ============================================================
+   3. review scheduling
+   ============================================================ */
+function scheduleReviewsFor(unit){
+  var iv = S.intervals || [1,3,7];
+  var baseDate = todayISO();
+  var made = 0;
+  unit.wrong.forEach(function(p){
+    var exists = S.reviews.some(function(r){ return r.unitId===unit.id && r.problem===p; });
+    if(!exists){
+      S.reviews.push({
+        id: uid('rv'), unitId: unit.id, bookId: unit.bookId, problem: p, stage: 1,
+        due: addDays(baseDate, iv[0]), done:false, doneAt:null
+      });
+      made++;
+    }
+  });
+  return made;
+}
+function completeReview(id){
+  var r = null;
+  for(var i=0;i<S.reviews.length;i++){ if(S.reviews[i].id===id && !S.reviews[i].done){ r = S.reviews[i]; break; } }
+  if(!r) return;
+  r.done = true; r.doneAt = todayISO();
+  var msg = '복습 완료!';
+  if(r.stage < 3){
+    var nd = addDays(todayISO(), S.intervals[r.stage]);
+    S.reviews.push({
+      id: uid('rv'), unitId:r.unitId, bookId:r.bookId, problem:r.problem,
+      stage:r.stage+1, due:nd, done:false, doneAt:null
+    });
+    msg = r.stage + '일차 복습 완료! ' + (r.stage+1) + '일차는 ' + fmtShort(nd) + '에 다시 풀어요 🎯';
+  }else{
+    msg = '3일차까지 완료! ' + r.problem + '번 문제는 이제 마스터 🎉';
+  }
+  save(); renderAll(); toast(msg);
+}
+
+/* ============================================================
+   4. render — tabs / books / hero
+   ============================================================ */
+function renderTabs(){
+  var el = $('#profileTabs');
+  var html = S.profiles.map(function(p){
+    var co = colorOf(p.color);
+    var due = dueTodayReviews(p.id).length;
+    return '<button class="ptab ' + (p.id===S.activeProfile?'on':'') + '" data-act="profile" data-id="' + p.id + '" ' +
+      'style="--pcolor:' + co.c + ';--psoft:' + co.soft + '" type="button" aria-pressed="' + (p.id===S.activeProfile) + '">' +
+      '<span class="ptab-emoji" aria-hidden="true">' + subjectEmoji(p.subject) + '</span>' +
+      '<span class="ptab-txt"><b>' + esc(p.grade) + ' ' + esc(p.name) + '</b><small>' + esc(p.subject) + '</small></span>' +
+      (due ? '<span class="ptab-dot" title="오늘 복습 ' + due + '개">' + due + '</span>' : '') +
+      '</button>';
+  }).join('');
+  html += '<button class="ptab add" data-act="add-profile" type="button">＋ 아이·과목</button>';
+  el.innerHTML = html;
+}
+
+function progressHTML(b){
+  var pr = bookProgress(b);
+  var C = 2 * Math.PI * 46;
+  return '<div class="donut-wrap">' +
+      '<svg class="donut" viewBox="0 0 120 120" aria-hidden="true">' +
+        '<circle class="bg" cx="60" cy="60" r="46"/>' +
+        '<circle class="fg" cx="60" cy="60" r="46" stroke-dasharray="' + C.toFixed(2) + '" stroke-dashoffset="' + (C*(1-pr.pct/100)).toFixed(2) + '"/>' +
+      '</svg>' +
+      '<div class="donut-label"><b data-testid="gauge-pct">' + pr.pct + '<i>%</i></b><small>단원 진도</small></div>' +
+    '</div>' +
+    '<div class="gauge-info">' +
+      '<div class="gauge-kicker"><span class="kicker-tag">' + esc(b.subject) + '</span><span class="kicker-tag">' + fmtShort(b.start) + ' 시작</span></div>' +
+      '<h2 class="gauge-title">' + esc(b.title) + '</h2>' +
+      '<div class="gauge-sub"><span>완료 <b>' + pr.doneUnits + '/' + pr.totalUnits + '단원</b></span><span class="hide-s">·</span>' +
+        '<span>읽은 쪽 <b>' + pr.donePages + '/' + pr.totalPages + '쪽</b></span></div>' +
+      '<div class="bar"><i data-testid="gauge-bar" style="width:' + pr.pagePct + '%"></i></div>' +
+      '<div class="bar-cap"><span>쪽 진도 ' + pr.pagePct + '%</span><span>' + (pr.totalUnits - pr.doneUnits) + '단원 남음</span></div>' +
+    '</div>';
+}
+
+function renderHero(){
+  var b = activeBook();
+  var hero = $('#hero');
+  var p = activeProfile();
+  if(!b){
+    hero.innerHTML = '<div class="card gauge-card"><div class="empty" style="border:0;background:none;width:100%">' +
+      '<div class="big">📚</div><b>아직 교재가 없어요</b><span>교재를 등록하면 진도 게이지가 채워져요.</span>' +
+      '<button class="mini-btn" data-act="add-book" type="button">＋ 첫 교재 추가</button></div></div>' +
+      '<div class="stats"><div class="stat"><div class="stat-ico">🔁</div><div class="stat-txt"><span>오늘 다시 풀 문제</span><b>0<em>개</em></b></div></div>' +
+      '<div class="stat"><div class="stat-ico">🔥</div><div class="stat-txt"><span>반복 오답</span><b>0<em>개</em></b></div></div>' +
+      '<div class="stat"><div class="stat-ico">🎉</div><div class="stat-txt"><span>이번 주 완료 단원</span><b>0<em>개</em></b></div></div></div>';
+    return;
+  }
+  var due = dueTodayReviews(p.id).length;
+  var rep = repeatCountOfBook(b.id);
+  var wk = weekDoneUnits(p.id).length;
+  hero.innerHTML =
+    '<div class="card gauge-card">' + progressHTML(b) + '</div>' +
+    '<div class="stats">' +
+      '<div class="stat"><div class="stat-ico" aria-hidden="true">🔁</div><div class="stat-txt"><span>오늘 다시 풀 문제</span><b data-testid="stat-today">' + due + '<em>개</em></b></div></div>' +
+      '<div class="stat"><div class="stat-ico" aria-hidden="true">🔥</div><div class="stat-txt"><span>반복 오답 (2회+)</span><b data-testid="stat-repeat">' + rep + '<em>개</em></b></div></div>' +
+      '<div class="stat"><div class="stat-ico" aria-hidden="true">🎉</div><div class="stat-txt"><span>이번 주 완료 단원</span><b data-testid="stat-week">' + wk + '<em>개</em></b></div></div>' +
+    '</div>';
+}
+
+function renderBooks(){
+  var p = activeProfile();
+  var el = $('#bookStrip');
+  if(!p){ el.innerHTML = ''; return; }
+  var list = booksOf(p.id);
+  var cur = activeBook();
+  var html = list.map(function(b){
+    var pr = bookProgress(b);
+    var co = colorOf(b.color);
+    return '<button class="book-card ' + (cur && b.id===cur.id ? 'on':'') + '" data-act="book" data-id="' + b.id + '" ' +
+      'style="--bc:' + co.c + '" type="button" aria-pressed="' + (!!(cur && b.id===cur.id)) + '">' +
+      '<div class="book-top"><div style="flex:1;min-width:0">' +
+        '<p class="book-title" data-testid="book-title">' + esc(b.title) + '</p>' +
+        '<div class="book-meta">' + esc(b.subject || p.subject) + ' · 총 ' + (parseInt(b.totalUnits,10)||0) + '단원 · ' + (parseInt(b.totalPages,10)||0) + '쪽</div>' +
+      '</div><span class="book-edit" data-act="edit-book" data-id="' + b.id + '" role="button" aria-label="교재 수정">✏️</span></div>' +
+      '<div class="book-bar"><i style="width:' + pr.pct + '%"></i></div>' +
+      '<div class="book-foot"><span>완료 <b>' + pr.doneUnits + '/' + pr.totalUnits + '</b></span><span><b>' + pr.pct + '%</b></span></div>' +
+    '</button>';
+  }).join('');
+  html += '<button class="book-add" data-act="add-book" type="button"><b>＋</b><span>교재 추가</span></button>';
+  el.innerHTML = html;
+}
+
+/* ============================================================
+   5. render — review panel
+   ============================================================ */
+function reviewRow(r){
+  var u = unitById(r.unitId);
+  var b = bookById(r.bookId);
+  var d = diffDays(r.due);
+  var late = d < 0;
+  var today = d === 0;
+  var stageName = ['','1일차','2일차','3일차'][r.stage] || (r.stage + '일차');
+  var due = dueLabel(r.due);
+  return '<label class="rev-row ' + (late?'overdue':'') + '" data-testid="review-row" data-id="' + r.id + '">' +
+    '<input type="checkbox" class="sr" data-act="review-done" data-id="' + r.id + '" aria-label="' + r.problem + '번 복습 완료">' +
+    '<span class="rev-check" aria-hidden="true">✓</span>' +
+    '<span class="rev-prob">' + r.problem + '</span>' +
+    '<span class="rev-info"><b>' + esc(u ? u.name : '단원') + '</b><span>' + esc(b ? b.title : '') + ' · ' + (u && pagesOf(u) ? u.from + '~' + u.to + '쪽' : '오답 복습') + '</span></span>' +
+    '<span class="stage s' + r.stage + '">' + stageName + '</span>' +
+    '<span class="rev-due ' + (today?'today':(late?'late':'')) + '">' + due + '</span>' +
+  '</label>';
+}
+
+function renderReviewPanel(){
+  var p = activeProfile();
+  var el = $('#reviewPanel');
+  if(!p){ el.innerHTML = ''; return; }
+  var todayList = dueTodayReviews(p.id);
+  var list = reviewView === 'today' ? todayList : allPendingSorted(p.id);
+  var nextAll = allPendingSorted(p.id).filter(function(r){ return r.due > todayISO(); });
+  var body;
+  if(list.length === 0){
+    if(reviewView === 'today'){
+      var nxt = nextAll.length ? '다음 복습은 ' + fmtShort(nextAll[0].due) + ' (' + dueLabel(nextAll[0].due) + ')에 있어요.' : '새 오답을 기록하면 자동으로 일정이 잡혀요.';
+      body = '<div class="empty" data-testid="empty-review"><div class="big">🎉</div><b>오늘 다시 풀 문제가 없어요!</b><span>' + nxt + '</span>' +
+        (nextAll.length ? '<button class="mini-btn" data-act="view-all" type="button">전체 예정 ' + nextAll.length + '개 보기</button>' : '') + '</div>';
+    }else{
+      body = '<div class="empty" data-testid="empty-review"><div class="big">🌱</div><b>예정된 복습이 없어요</b><span>단원을 완료하고 틀린 문제를 기록해 보세요.</span></div>';
+    }
+  }else{
+    body = '<div class="review-list">' + list.map(reviewRow).join('') + '</div>';
+  }
+  el.innerHTML =
+    '<div class="review-head">' +
+      '<h2><span class="em" aria-hidden="true">🔁</span> 오늘 다시 풀 문제 <span class="count-pill" data-testid="review-count">' + todayList.length + '</span></h2>' +
+      '<span class="spacer"></span>' +
+      '<div class="seg" role="group" aria-label="복습 범위">' +
+        '<button data-act="view-today" class="' + (reviewView==='today'?'on':'') + '" type="button">오늘</button>' +
+        '<button data-act="view-all" class="' + (reviewView==='all'?'on':'') + '" type="button">전체 예정</button>' +
+      '</div>' +
+    '</div>' +
+    '<p class="review-sub">' + esc(p.grade + ' ' + p.name) + ' · 오답 복습 주기 <span class="cycle-chip">+' + S.intervals[0] + '일 → +' + S.intervals[1] + '일 → +' + S.intervals[2] + '일</span>' +
+      ' <span class="cycle-chip">밀린 복습 ' + todayList.filter(function(r){ return r.due < todayISO(); }).length + '개</span></p>' +
+    body;
+}
+
+/* ============================================================
+   6. render — units
+   ============================================================ */
+function renderUnits(){
+  var b = activeBook();
+  var el = $('#unitList');
+  if(!b){ el.innerHTML = ''; return; }
+  var us = unitsOf(b.id);
+  var rep = repeatMapOfBook(b.id);
+  if(us.length === 0){
+    el.innerHTML = '<div class="card" style="padding:18px"><div class="empty" style="border:0;background:none">' +
+      '<div class="big">📝</div><b>등록된 단원이 없어요</b><span>단원을 추가하고 오답을 기록해 보세요.</span>' +
+      '<button class="mini-btn" data-act="add-unit" type="button">＋ 첫 단원 추가</button></div></div>';
+    return;
+  }
+  el.innerHTML = us.map(function(u, idx){
+    var revs = reviewsOfUnit(u.id);
+    var next = revs[0];
+    var hot = 0;
+    var chips = u.wrong.length ? u.wrong.map(function(p){
+      var cnt = rep[p] ? rep[p].count : 1;
+      if(cnt >= 2) hot++;
+      return '<span class="wchip ' + (cnt>=2?'hot':'') + '" data-testid="wrong-chip" title="' + esc((rep[p]?rep[p].units.join(', '):'')) + '">' + p +
+        (cnt>=2 ? '<i data-testid="repeat-badge">×' + cnt + '</i>' : '') + '</span>';
+    }).join('') : '<span class="wchip none">오답 없음</span>';
+    var pages = pagesOf(u);
+    return '<div class="unit ' + (u.done?'done':'') + '" data-testid="unit-row" data-id="' + u.id + '">' +
+      '<button class="unit-check" data-act="toggle-unit" data-id="' + u.id + '" type="button" role="checkbox" aria-checked="' + u.done + '" aria-label="' + esc(u.name) + ' 완료 표시">✓</button>' +
+      '<div class="unit-main">' +
+        '<div class="unit-top"><span class="unit-name">' + esc(u.name) + '</span>' +
+          (u.done ? '<span class="tag done">완료</span>' : '<span class="tag wip">진행 중</span>') +
+          (u.done && u.wrong.length ? '<span class="tag over">오답 ' + u.wrong.length + '</span>' : '') +
+        '</div>' +
+        '<div class="unit-meta"><span>' + esc(u.from) + '~' + esc(u.to) + '쪽</span><span class="hide-xs2">· ' + pages + '쪽</span>' +
+          (u.done && u.completedAt ? '<span class="hide-xs2">· ' + fmtShort(u.completedAt) + ' 완료</span>' : '') +
+          '<span>· 복습 ' + revs.length + '건 대기</span></div>' +
+        '<div class="wrong-row"><span class="wrong-lbl">틀린 문제</span>' + chips + '</div>' +
+        (u.memo ? '<div class="memo">💬 ' + esc(u.memo) + '</div>' : '') +
+      '</div>' +
+      '<div class="unit-side">' +
+        (next ? '<div class="next-rev">다음 복습<br><b>' + fmtShort(next.due) + '</b> · ' + (['','1일차','2일차','3일차'][next.stage]||'') + '</div>'
+              : '<div class="next-rev">' + (u.done ? '복습 예정 없음' : '미완료') + '</div>') +
+        '<div class="unit-btns">' +
+          '<button class="tiny-btn" data-act="edit-unit" data-id="' + u.id + '" type="button">수정</button>' +
+          '<button class="tiny-btn danger" data-act="del-unit" data-id="' + u.id + '" type="button" aria-label="' + esc(u.name) + ' 삭제">🗑</button>' +
+        '</div>' +
+      '</div>' +
+    '</div>';
+  }).join('');
+}
+
+function renderAll(){
+  var p = activeProfile();
+  var b = activeBook();
+  var app = $('#app');
+  var co = colorOf(p ? p.color : 'coral');
+  app.style.setProperty('--pc', co.c);
+  app.style.setProperty('--pc-soft', co.soft);
+  $('#todayBadge').innerHTML = fmtLong(todayISO()).replace(' (', ' <b>(').replace(')', ')</b>');
+  $('#legendCycle').textContent = '+' + S.intervals[0] + ' → +' + S.intervals[1] + ' → +' + S.intervals[2] + '일';
+  renderTabs();
+  renderHero();
+  renderBooks();
+  renderReviewPanel();
+  renderUnits();
+}
+
+/* ============================================================
+   7. modal & forms
+   ============================================================ */
+var modalRoot = $('#modalRoot');
+var lastFocus = null;
+
+function openModal(html, opts){
+  opts = opts || {};
+  lastFocus = document.activeElement;
+  modalRoot.innerHTML = '<div class="overlay" data-close="1"></div>' +
+    '<div class="sheet ' + (opts.wide?'wide':'') + '" role="dialog" aria-modal="true" aria-label="' + esc(opts.label||'입력') + '">' + html + '</div>';
+  modalRoot.classList.add('open');
+  document.body.classList.add('locked');
+  var first = modalRoot.querySelector('input:not([type=hidden]), textarea, select, button');
+  if(first) setTimeout(function(){ try{ first.focus({preventScroll:true}); }catch(e){} }, 40);
+}
+function closeModal(){
+  modalRoot.classList.remove('open');
+  modalRoot.innerHTML = '';
+  document.body.classList.remove('locked');
+  if(lastFocus && lastFocus.focus){ try{ lastFocus.focus({preventScroll:true}); }catch(e){} }
+}
+function modalHead(title, sub){
+  return '<div class="sheet-head"><div style="flex:1"><h3>' + title + '</h3>' + (sub?'<p>' + sub + '</p>':'') + '</div>' +
+    '<button class="x-btn" data-close="1" type="button" aria-label="닫기">✕</button></div>';
+}
+
+function unitModal(unitId){
+  var b = activeBook();
+  if(!b){ toast('교재를 먼저 추가해 주세요 📚'); bookModal(); return; }
+  var u = unitId ? unitById(unitId) : null;
+  var us = unitsOf(b.id);
+  var nextFrom = 1;
+  if(us.length){
+    var lastTo = parseInt(us[us.length-1].to,10);
+    if(!isNaN(lastTo)) nextFrom = lastTo + 1;
+  }
+  var title = u ? '단원 수정' : '단원 추가';
+  var html = modalHead(title, esc(b.title) + ' · ' + esc(activeProfile().grade) + ' ' + esc(activeProfile().name)) +
+    '<form data-form="unit" novalidate>' +
+      '<input type="hidden" name="id" value="' + (u?u.id:'') + '">' +
+      '<div class="form-err" data-err="unit"></div>' +
+      '<div class="field"><label for="u-name">단원명</label>' +
+        '<input id="u-name" name="name" maxlength="60" placeholder="예: 1단원 자연수의 혼합계산" value="' + esc(u?u.name:(us.length+1)+'단원') + '" required></div>' +
+      '<div class="grid2">' +
+        '<div class="field"><label for="u-from">시작 쪽</label><input id="u-from" name="from" type="number" min="1" max="2000" inputmode="numeric" value="' + esc(u?u.from:nextFrom) + '"></div>' +
+        '<div class="field"><label for="u-to">끝 쪽</label><input id="u-to" name="to" type="number" min="1" max="2000" inputmode="numeric" value="' + esc(u?u.to:(nextFrom+19)) + '"></div>' +
+      '</div>' +
+      '<div class="field"><label for="u-wrong">틀린 문제 번호</label>' +
+        '<input id="u-wrong" name="wrong" inputmode="numeric" placeholder="예: 3, 7, 12  (범위는 15-18)" value="' + esc(u?u.wrong.join(', '):'') + '">' +
+        '<span class="help">쉼표로 구분해 입력하면 문제별 복습 일정이 자동으로 잡혀요.</span></div>' +
+      '<div class="field"><label for="u-memo">메모</label>' +
+        '<textarea id="u-memo" name="memo" maxlength="300" placeholder="예: 7번 계산 순서 실수 — 다음에 다시 확인">' + esc(u?u.memo:'') + '</textarea></div>' +
+      '<div class="row-inline"><label class="switch"><input type="checkbox" id="u-done" name="done" ' + (u&&u.done?'checked':'') + '> 이 단원 완료</label>' +
+        '<span class="help" style="margin:0">완료로 바꾸면 오답이 복습 일정에 올라가요.</span></div>' +
+      '<div class="sheet-actions">' +
+        (u ? '<button class="btn small danger" type="button" data-act="del-unit" data-id="' + u.id + '">삭제</button>' : '') +
+        '<span class="spacer"></span>' +
+        '<button class="btn" type="button" data-close="1">취소</button>' +
+        '<button class="btn primary" type="submit">' + (u?'저장':'추가하기') + '</button>' +
+      '</div>' +
+    '</form>';
+  openModal(html, {label:title});
+}
+
+function bookModal(bookId){
+  var p = activeProfile();
+  if(!p) return;
+  var b = bookId ? bookById(bookId) : null;
+  var title = b ? '교재 수정' : '교재 추가';
+  var colorKeys = Object.keys(COLORS);
+  var chosen = b ? b.color : p.color;
+  var html = modalHead(title, esc(p.grade) + ' ' + esc(p.name) + ' · ' + esc(p.subject)) +
+    '<form data-form="book" novalidate>' +
+      '<input type="hidden" name="id" value="' + (b?b.id:'') + '">' +
+      '<div class="form-err" data-err="book"></div>' +
+      '<div class="field"><label for="b-title">교재명</label>' +
+        '<input id="b-title" name="title" maxlength="60" placeholder="예: 디딤돌 최상위 5-2" value="' + esc(b?b.title:'') + '" required></div>' +
+      '<div class="grid2">' +
+        '<div class="field"><label for="b-units">총 단원 수</label><input id="b-units" name="totalUnits" type="number" min="1" max="100" inputmode="numeric" value="' + esc(b?b.totalUnits:8) + '"></div>' +
+        '<div class="field"><label for="b-pages">총 쪽수</label><input id="b-pages" name="totalPages" type="number" min="1" max="5000" inputmode="numeric" value="' + esc(b?b.totalPages:160) + '"></div>' +
+      '</div>' +
+      '<div class="field"><label for="b-start">시작일</label><input id="b-start" name="start" type="date" value="' + esc(b?b.start:todayISO()) + '"></div>' +
+      '<div class="field"><label>카드 색</label><div class="swatches">' +
+        colorKeys.map(function(k){
+          return '<label class="swatch" style="background:' + COLORS[k].c + '" title="' + COLORS[k].name + '">' +
+            '<input type="radio" name="color" value="' + k + '" ' + (chosen===k?'checked':'') + ' aria-label="' + COLORS[k].name + '"></label>';
+        }).join('') +
+      '</div></div>' +
+      '<div class="sheet-actions">' +
+        (b ? '<button class="btn small danger" type="button" data-act="del-book" data-id="' + b.id + '">교재 삭제</button>' : '') +
+        '<span class="spacer"></span>' +
+        '<button class="btn" type="button" data-close="1">취소</button>' +
+        '<button class="btn primary" type="submit">' + (b?'저장':'추가하기') + '</button>' +
+      '</div>' +
+    '</form>';
+  openModal(html, {label:title});
+}
+
+function profileModal(){
+  var colorKeys = Object.keys(COLORS);
+  var html = modalHead('아이·과목 추가', '아이와 과목을 나눠서 진도를 따로 볼 수 있어요') +
+    '<form data-form="profile" novalidate>' +
+      '<div class="form-err" data-err="profile"></div>' +
+      '<div class="grid2">' +
+        '<div class="field"><label for="p-grade">학년</label><input id="p-grade" name="grade" maxlength="10" placeholder="예: 초5" value=""></div>' +
+        '<div class="field"><label for="p-name">이름</label><input id="p-name" name="name" maxlength="12" placeholder="예: 지우" required></div>' +
+      '</div>' +
+      '<div class="field"><label for="p-subject">과목</label>' +
+        '<select id="p-subject" name="subject"><option>수학</option><option>영어</option><option>국어</option><option>과학</option><option>사회</option><option>코딩</option><option>기타</option></select></div>' +
+      '<div class="field"><label>탭 색</label><div class="swatches">' +
+        colorKeys.map(function(k,i){
+          return '<label class="swatch" style="background:' + COLORS[k].c + '" title="' + COLORS[k].name + '">' +
+            '<input type="radio" name="color" value="' + k + '" ' + (i===2?'checked':'') + ' aria-label="' + COLORS[k].name + '"></label>';
+        }).join('') +
+      '</div></div>' +
+      '<div class="sheet-actions"><span class="spacer"></span>' +
+        '<button class="btn" type="button" data-close="1">취소</button>' +
+        '<button class="btn primary" type="submit">추가하기</button></div>' +
+    '</form>';
+  openModal(html, {label:'아이·과목 추가'});
+}
+
+function settingsModal(){
+  var html = modalHead('설정', '복습 주기와 데이터를 관리해요') +
+    '<div class="set-row"><div><div class="lbl">오답 복습 주기</div><div class="sub">틀린 문제를 며칠 뒤에 다시 풀지 정해요.</div></div></div>' +
+    '<div class="cycle-inputs" style="margin:2px 0 12px">' +
+      '<input type="number" min="1" max="60" id="iv1" value="' + S.intervals[0] + '" aria-label="1차 복습 일수"><span>일 →</span>' +
+      '<input type="number" min="1" max="60" id="iv2" value="' + S.intervals[1] + '" aria-label="2차 복습 일수"><span>일 →</span>' +
+      '<input type="number" min="1" max="60" id="iv3" value="' + S.intervals[2] + '" aria-label="3차 복습 일수"><span>일</span>' +
+      '<button class="btn small" data-act="save-intervals" type="button" style="margin-left:auto">저장</button>' +
+    '</div>' +
+    '<div class="divider"></div>' +
+    '<div class="set-row"><div><div class="lbl">지금 기록</div><div class="sub">' + S.profiles.length + '명 · 교재 ' + S.books.length + '권 · 단원 ' + S.units.length + '개 · 복습 ' + S.reviews.filter(function(r){return !r.done;}).length + '건 예정</div></div>' +
+      '<button class="btn small" data-act="reload" type="button">새로고침</button></div>' +
+    '<div class="danger-zone">' +
+      '<b>데이터 초기화</b><p>이 브라우저에 저장된 기록을 지웁니다. 되돌릴 수 없어요.</p>' +
+      '<div class="row">' +
+        '<button class="btn small" data-act="reset-seed" type="button">예시 데이터로 되돌리기</button>' +
+        '<button class="btn small danger" data-act="reset-empty" type="button">전부 지우기</button>' +
+      '</div>' +
+    '</div>' +
+    '<div class="sheet-actions"><span class="spacer"></span><button class="btn" data-close="1" type="button">닫기</button></div>';
+  openModal(html, {label:'설정'});
+}
+
+function confirmModal(title, message, actionLabel, fn){
+  window.__wbConfirm = fn;
+  var html = modalHead(esc(title), '') +
+    '<div class="sum-box" style="font-size:12px;color:var(--ink);background:#FFF5F7;border-color:#FFB3C1">' + esc(message) + '</div>' +
+    '<div class="sheet-actions"><span class="spacer"></span>' +
+      '<button class="btn" data-close="1" type="button">취소</button>' +
+      '<button class="btn danger" data-act="confirm-go" type="button">' + esc(actionLabel) + '</button></div>';
+  openModal(html, {label:title});
+}
+
+/* ---------- summary card ---------- */
+function summaryData(){
+  var p = activeProfile(), b = activeBook();
+  if(!p || !b) return null;
+  var pr = bookProgress(b);
+  var rep = repeatMapOfBook(b.id);
+  var hot = Object.keys(rep).filter(function(k){ return rep[k].count >= 2; })
+    .map(Number).sort(function(a,b2){ return a-b2; });
+  var due = dueTodayReviews(p.id).filter(function(r){ return r.bookId===b.id; });
+  var units = unitsOf(b.id).filter(function(u){ return u.wrong.length; });
+  return {p:p, b:b, pr:pr, rep:rep, hot:hot, due:due, units:units};
+}
+function summaryHTML(){
+  var d = summaryData();
+  if(!d) return '<div class="empty"><div class="big">📚</div><b>교재를 먼저 추가해 주세요</b></div>';
+  var p = d.p, b = d.b, pr = d.pr;
+  var hotChips = d.hot.length ? d.hot.map(function(n){
+    return '<span class="sum-chip hot">' + n + '번 <em>×' + d.rep[n].count + '</em></span>';
+  }).join('') : '<span class="sum-box" style="padding:4px 8px">아직 반복 오답이 없어요 👍</span>';
+  var unitRows = d.units.map(function(u){
+    return '<div class="sum-unit"><span class="nm">' + esc(u.name) + '</span><span class="pg">' + u.from + '~' + u.to + '쪽</span>' +
+      '<span class="nums">' + u.wrong.map(function(n){
+        var c = d.rep[n] ? d.rep[n].count : 1;
+        return '<span class="sum-chip ' + (c>=2?'hot':'') + '" style="padding:1px 5px;font-size:10px">' + n + (c>=2?'<em>×'+c+'</em>':'') + '</span>';
+      }).join('') + '</span></div>';
+  }).join('') || '<div class="sum-box">기록된 오답이 없어요.</div>';
+  var dueTxt = d.due.length ? d.due.map(function(r){ return r.problem; })
+      .filter(function(v,i,a){ return a.indexOf(v)===i; }).sort(function(a,b2){return a-b2;}).join(', ')
+    : '오늘 복습 없음';
+  var memos = unitsOf(b.id).filter(function(u){ return u.memo; }).slice(0,4).map(function(u){
+    return '• ' + esc(u.name) + ' — ' + esc(u.memo);
+  }).join('<br>') || '메모가 없어요.';
+  return '<div class="summary-wrap" data-testid="summary-card">' +
+    '<div class="sum-top"><div><div class="sum-kicker">오답 요약 카드 · ' + todayISO() + '</div>' +
+      '<div class="sum-title">' + esc(b.title) + '</div>' +
+      '<div class="sum-sub">' + esc(p.grade) + ' ' + esc(p.name) + ' · ' + esc(p.subject) + ' · ' + fmtShort(b.start) + ' 시작</div></div>' +
+      '<div class="sum-stamp"><b>' + pr.pct + '%</b><span>단원 진도</span></div></div>' +
+    '<div class="sum-sec"><h4>🔥 반복 오답 <span class="n">' + d.hot.length + '</span></h4><div class="sum-chip-row">' + hotChips + '</div></div>' +
+    '<div class="sum-sec"><h4>📝 단원별 틀린 문제</h4>' + unitRows + '</div>' +
+    '<div class="sum-sec"><h4>🔁 오늘 다시 풀 문제 <span class="n">' + d.due.length + '</span></h4><div class="sum-box">' + esc(dueTxt) + '</div></div>' +
+    '<div class="sum-sec"><h4>💬 메모</h4><div class="sum-box">' + memos + '</div></div>' +
+    '<div class="sum-note"><span>' + pr.doneUnits + '/' + pr.totalUnits + '단원 완료 · ' + pr.donePages + '/' + pr.totalPages + '쪽</span><span>교재 진도 보드</span></div>' +
+  '</div>';
+}
+function summaryText(){
+  var d = summaryData();
+  if(!d) return '';
+  var p = d.p, b = d.b, pr = d.pr;
+  var lines = [];
+  lines.push('[오답 요약 카드] ' + b.title);
+  lines.push(p.grade + ' ' + p.name + ' · ' + p.subject + ' · ' + todayISO() + ' 기준');
+  lines.push('진도: ' + pr.doneUnits + '/' + pr.totalUnits + '단원 (' + pr.pct + '%) · ' + pr.donePages + '/' + pr.totalPages + '쪽');
+  lines.push('반복 오답: ' + (d.hot.length ? d.hot.map(function(n){ return n + '번(' + d.rep[n].count + '회)'; }).join(', ') : '없음'));
+  lines.push('');
+  lines.push('● 단원별 틀린 문제');
+  d.units.forEach(function(u){
+    lines.push('- ' + u.name + ' (' + u.from + '~' + u.to + '쪽): ' + u.wrong.join(', '));
+  });
+  var dueTxt = d.due.length ? d.due.map(function(r){ return r.problem; })
+      .filter(function(v,i,a){ return a.indexOf(v)===i; }).sort(function(x,y){return x-y;}).join(', ') : '오늘 복습 없음';
+  lines.push('');
+  lines.push('● 오늘 다시 풀 문제: ' + dueTxt);
+  var memos = unitsOf(b.id).filter(function(u){ return u.memo; });
+  if(memos.length){
+    lines.push('');
+    lines.push('● 메모');
+    memos.forEach(function(u){ lines.push('- ' + u.name + ': ' + u.memo); });
+  }
+  return lines.join('\n');
+}
+function summaryModal(){
+  var html = modalHead('오답 요약 카드', '인쇄하거나 복사해서 오답노트로 써요') +
+    summaryHTML() +
+    '<div class="copy-hint" id="copyHint"></div>' +
+    '<div class="sheet-actions">' +
+      '<button class="btn small" data-act="copy-summary" type="button">📋 복사</button>' +
+      '<button class="btn small" data-act="print-summary" type="button">🖨 인쇄</button>' +
+      '<span class="spacer"></span><button class="btn primary" data-close="1" type="button">닫기</button></div>';
+  openModal(html, {wide:true, label:'오답 요약 카드'});
+}
+function copyText(text){
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    return navigator.clipboard.writeText(text);
+  }
+  return new Promise(function(resolve, reject){
+    try{
+      var ta = document.createElement('textarea');
+      ta.value = text; ta.setAttribute('readonly','');
+      ta.style.position = 'fixed'; ta.style.left = '-9999px';
+      document.body.appendChild(ta); ta.select();
+      var ok = document.execCommand('copy');
+      document.body.removeChild(ta);
+      ok ? resolve() : reject(new Error('copy failed'));
+    }catch(e){ reject(e); }
+  });
+}
+function printSummary(){
+  var area = $('#printArea');
+  area.innerHTML = summaryHTML();
+  window.print();
+}
+
+/* ============================================================
+   8. actions
+   ============================================================ */
+function toast(msg){
+  var t = $('#toast');
+  t.textContent = msg;
+  t.classList.add('on');
+  clearTimeout(toast._tm);
+  toast._tm = setTimeout(function(){ t.classList.remove('on'); }, 2600);
+}
+
+function toggleUnit(id){
+  var u = unitById(id);
+  if(!u) return;
+  var wasDone = u.done;
+  u.done = !u.done;
+  if(u.done){
+    u.completedAt = todayISO();
+    var made = scheduleReviewsFor(u);
+    save(); renderAll();
+    toast(made ? '완료! 오답 ' + made + '개가 내일부터 복습 일정에 올라갔어요 🎯' : '단원 완료! 진도가 올라갔어요 🎉');
+  }else{
+    u.completedAt = null;
+    save(); renderAll();
+    toast('완료를 취소했어요. 복습 일정은 그대로 남겨 뒀어요.');
+  }
+}
+
+function deleteUnit(id){
+  var u = unitById(id);
+  if(!u) return;
+  confirmModal('단원 삭제', '“' + u.name + '” 단원과 연결된 복습 일정이 함께 사라져요. 되돌릴 수 없습니다.', '삭제', function(){
+    S.units = S.units.filter(function(x){ return x.id !== id; });
+    S.reviews = S.reviews.filter(function(r){ return r.unitId !== id; });
+    save(); closeModal(); renderAll(); toast('단원을 삭제했어요.');
+  });
+}
+function deleteBook(id){
+  var b = bookById(id);
+  if(!b) return;
+  var n = unitsOf(id).length;
+  confirmModal('교재 삭제', '“' + b.title + '” 교재와 단원 ' + n + '개, 복습 일정이 모두 사라져요. 되돌릴 수 없습니다.', '삭제', function(){
+    S.books = S.books.filter(function(x){ return x.id !== id; });
+    S.units = S.units.filter(function(x){ return x.bookId !== id; });
+    S.reviews = S.reviews.filter(function(r){ return r.bookId !== id; });
+    delete S.activeBook[b.profileId];
+    save(); closeModal(); renderAll(); toast('교재를 삭제했어요.');
+  });
+}
+
+/* ---------- submit handlers ---------- */
+function setErr(form, msg){
+  var e = form.querySelector('.form-err');
+  if(e){ e.textContent = msg; e.classList.add('on'); }
+}
+document.addEventListener('submit', function(e){
+  var f = e.target;
+  if(!f || !f.dataset || !f.dataset.form) return;
+  e.preventDefault();
+  var kind = f.dataset.form;
+
+  if(kind === 'unit'){
+    var name = f.name.value.trim();
+    if(!name){ setErr(f, '단원명을 입력해 주세요.'); f.name.focus(); return; }
+    var from = parseInt(f.from.value,10), to = parseInt(f.to.value,10);
+    if(from && to && to < from){ var t = from; from = to; to = t; }
+    var wrong = parseNums(f.wrong.value);
+    var memo = f.memo.value.trim();
+    var done = f.done.checked;
+    var id = f.id.value;
+    var u, made = 0;
+    if(id){
+      u = unitById(id);
+      if(!u){ closeModal(); return; }
+      var wasDone = u.done;
+      u.name = name; u.from = from || ''; u.to = to || ''; u.memo = memo; u.wrong = wrong; u.done = done;
+      if(done && !wasDone) u.completedAt = todayISO();
+      if(!done) u.completedAt = null;
+      // 지운 오답의 '대기 중' 복습만 정리
+      S.reviews = S.reviews.filter(function(r){
+        return !(r.unitId === u.id && !r.done && wrong.indexOf(r.problem) === -1);
+      });
+      if(done) made = scheduleReviewsFor(u);
+      save(); closeModal(); renderAll();
+      toast(made ? '저장! 새 오답 ' + made + '개를 복습 일정에 올렸어요 🎯' : '단원을 저장했어요.');
+    }else{
+      u = {
+        id: uid('un'), bookId: activeBook().id, name: name,
+        from: from || '', to: to || '', done: done, wrong: wrong, memo: memo,
+        completedAt: done ? todayISO() : null, createdAt: todayISO()
+      };
+      S.units.push(u);
+      if(done) made = scheduleReviewsFor(u);
+      save(); closeModal(); renderAll();
+      toast(made ? '단원 추가! 오답 ' + made + '개가 복습 일정에 올라갔어요 🎯' : '단원을 추가했어요.');
+    }
+    return;
+  }
+
+  if(kind === 'book'){
+    var title = f.title.value.trim();
+    if(!title){ setErr(f, '교재명을 입력해 주세요.'); f.title.focus(); return; }
+    var tu = parseInt(f.totalUnits.value,10) || 1;
+    var tp = parseInt(f.totalPages.value,10) || 1;
+    var start = f.start.value || todayISO();
+    var colorEl = f.querySelector('input[name=color]:checked');
+    var color = colorEl ? colorEl.value : 'coral';
+    var bid = f.id.value;
+    if(bid){
+      var bb = bookById(bid);
+      if(!bb){ closeModal(); return; }
+      bb.title = title; bb.totalUnits = tu; bb.totalPages = tp; bb.start = start; bb.color = color;
+      save(); closeModal(); renderAll(); toast('교재 정보를 저장했어요.');
+    }else{
+      var nb = {
+        id: uid('bk'), profileId: activeProfile().id, title: title,
+        subject: activeProfile().subject, totalUnits: tu, totalPages: tp, start: start, color: color
+      };
+      S.books.push(nb);
+      S.activeBook[nb.profileId] = nb.id;
+      save(); closeModal(); renderAll(); toast('교재를 추가했어요! 단원을 추가해 보세요 📚');
+    }
+    return;
+  }
+
+  if(kind === 'profile'){
+    var pname = f.name.value.trim();
+    if(!pname){ setErr(f, '이름을 입력해 주세요.'); f.name.focus(); return; }
+    var pe = f.querySelector('input[name=color]:checked');
+    var np = {
+      id: uid('pf'), grade: f.grade.value.trim() || '', name: pname,
+      subject: f.subject.value, color: pe ? pe.value : 'mint'
+    };
+    S.profiles.push(np);
+    S.activeProfile = np.id;
+    save(); closeModal(); renderAll(); toast(pname + ' 탭을 추가했어요. 교재를 등록해 보세요!');
+    return;
+  }
+});
+
+/* ---------- delegated clicks ---------- */
+document.addEventListener('click', function(e){
+  var closeEl = e.target.closest('[data-close]');
+  if(closeEl){ closeModal(); return; }
+  var el = e.target.closest('[data-act]');
+  if(!el) return;
+  var act = el.getAttribute('data-act');
+  var id = el.getAttribute('data-id');
+
+  switch(act){
+    case 'profile':
+      S.activeProfile = id;
+      save(); renderAll();
+      break;
+    case 'book':
+      var pid = S.activeProfile;
+      S.activeBook[pid] = id;
+      save(); renderAll();
+      break;
+    case 'view-today': reviewView = 'today'; renderReviewPanel(); break;
+    case 'view-all': reviewView = 'all'; renderReviewPanel(); break;
+    case 'add-profile': profileModal(); break;
+    case 'add-book': bookModal(); break;
+    case 'edit-book': e.stopPropagation(); bookModal(id); break;
+    case 'add-unit': unitModal(); break;
+    case 'edit-unit': unitModal(id); break;
+    case 'del-unit': deleteUnit(id); break;
+    case 'del-book': deleteBook(id); break;
+    case 'toggle-unit': toggleUnit(id); break;
+    case 'review-done': completeReview(id); break;
+    case 'summary': summaryModal(); break;
+    case 'settings': settingsModal(); break;
+    case 'print-summary': printSummary(); break;
+    case 'copy-summary':
+      var txt = summaryText();
+      copyText(txt).then(function(){
+        var h = $('#copyHint'); if(h) h.textContent = '복사했어요! 붙여넣기만 하면 돼요 📋';
+        toast('오답 요약을 복사했어요.');
+      }).catch(function(){
+        var h = $('#copyHint'); if(h) h.textContent = '복사가 막혔어요. 인쇄를 이용해 주세요.';
+      });
+      break;
+    case 'save-intervals':
+      var i1 = clamp(parseInt($('#iv1').value,10)||1,1,60);
+      var i2 = clamp(parseInt($('#iv2').value,10)||3,1,60);
+      var i3 = clamp(parseInt($('#iv3').value,10)||7,1,60);
+      S.intervals = [i1,i2,i3];
+      save(); renderAll(); settingsModal(); toast('복습 주기를 ' + i1 + '·' + i2 + '·' + i3 + '일로 저장했어요.');
+      break;
+    case 'reload':
+      S = load(); renderAll(); closeModal(); toast('저장된 기록을 다시 불러왔어요.');
+      break;
+    case 'reset-seed':
+      confirmModal('예시 데이터로 초기화', '지금까지 기록한 단원·오답·복습이 모두 사라지고 처음 예시 데이터로 돌아갑니다. 되돌릴 수 없어요.', '초기화', function(){
+        S = seed(); save(); closeModal(); renderAll(); toast('예시 데이터로 초기화했어요.');
+      });
+      break;
+    case 'reset-empty':
+      confirmModal('전부 지우기', '모든 아이·교재·단원·오답 기록을 지웁니다. 되돌릴 수 없어요.', '전부 지우기', function(){
+        S = seed();
+        S.profiles = [S.profiles[0]];
+        S.activeProfile = S.profiles[0].id;
+        S.books = []; S.units = []; S.reviews = []; S.activeBook = {};
+        // 빈 상태로 시작 (프로필 1개 유지)
+        S.activeProfile = S.profiles[0].id;
+        save(); closeModal(); renderAll(); toast('모든 기록을 지웠어요. 새로 시작해 보세요.');
+      });
+      break;
+    case 'confirm-go':
+      var fn = window.__wbConfirm;
+      window.__wbConfirm = null;
+      if(typeof fn === 'function') fn();
+      break;
+  }
+});
+
+/* esc/enter */
+document.addEventListener('keydown', function(e){
+  if(e.key === 'Escape' && modalRoot.classList.contains('open')){ closeModal(); }
+});
+document.addEventListener('change', function(e){
+  var t = e.target;
+  if(t && t.matches && t.matches('[data-act="review-done"]')){
+    e.preventDefault();
+    completeReview(t.getAttribute('data-id'));
+  }
+});
+
+/* ============================================================
+   9. boot
+   ============================================================ */
+S = load();
+if(!S.activeProfile || !profileById(S.activeProfile)){
+  S.activeProfile = S.profiles[0] ? S.profiles[0].id : null;
+}
+$('#builtDate').textContent = '2026-12-05';
+renderAll();
+save();
+
+/* 테스트/디버그용 (앱 동작에는 영향 없음) */
+window.__wb = {
+  state: function(){ return JSON.parse(JSON.stringify(S)); },
+  today: todayISO,
+  reset: function(){ S = seed(); save(); renderAll(); },
+  completeReview: completeReview,
+  parseNums: parseNums,
+  summaryText: summaryText
+};
+})();
+</script>
+</body>
+</html>
